@@ -13,6 +13,15 @@ db = SQLAlchemy(app) #Connects SQLAlchemy with our Flask application.
 class Event(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     event = db.Column(db.String(200), nullable=False)
+
+
+#Insert data to database
+def add_event(event_description):
+    new_event = Event(event=event_description)
+
+    db.session.add(new_event)
+
+    db.session.commit()
 # @app.route('/')
 # def hellow_world():
 #     return "Hellowww"
@@ -29,7 +38,11 @@ def home():
 #Create the database
 with app.app_context():
     db.create_all()
+    add_event("Today I learned Flask-SQLAlchemy!")
+
+    events = db.session.execute(db.select(Event)).scalars().all()
+    print(events)
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)
 
