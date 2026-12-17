@@ -1,27 +1,31 @@
-from flask import Flask
+from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
+
 
 app = Flask(__name__)
 
+#secet key for flash  messages
+app.secret_key = "heythisismysecretkey"
+
 # configure the database
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///event_database.db'  #Tells Flask where the database is located.
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False #Disables unnecessary modification tracking.
+# app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///event_database.db'  #Tells Flask where the database is located.
+# app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False #Disables unnecessary modification tracking.
 
 #Initialize the db
-db = SQLAlchemy(app) #Connects SQLAlchemy with our Flask application.
+# db = SQLAlchemy(app) #Connects SQLAlchemy with our Flask application.
 
-class Event(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    event = db.Column(db.String(200), nullable=False)
+# class Event(db.Model):
+#     id = db.Column(db.Integer, primary_key=True)
+#     event = db.Column(db.String(200), nullable=False)
 
 
-#Insert data to database
-def add_event(event_description):
-    new_event = Event(event=event_description)
+# #Insert data to database
+# def add_event(event_description):
+#     new_event = Event(event=event_description)
 
-    db.session.add(new_event)
+#     db.session.add(new_event)
 
-    db.session.commit()
+#     db.session.commit()
 # @app.route('/')
 # def hellow_world():
 #     return "Hellowww"
@@ -31,18 +35,46 @@ def add_event(event_description):
 # def post(username,post_id):
 #     return f"User: {username}, Post: {post_id}"
 
+# @app.route('/')
+# def home():
+#     return render_template('home.html', eventsList=events)
+
+# #Create the database
+# with app.app_context():
+#     db.create_all()
+#     add_event("Today I learned Flask-SQLAlchemy!")
+
+#     events = db.session.execute(db.select(Event)).scalars().all()
+#     print(events)
+
+# if __name__ == "__main__":
+#     app.run(debug=True)
+
+
+@app.route('/success')
+def success():
+    return render_template('success.html')
+
 @app.route('/')
 def home():
-    return "Welcome to my Event log!"
+    return render_template('home.html')
 
-#Create the database
-with app.app_context():
-    db.create_all()
-    add_event("Today I learned Flask-SQLAlchemy!")
+@app.route('/about')
+def about():
+    return render_template('about.html')
 
-    events = db.session.execute(db.select(Event)).scalars().all()
-    print(events)
+@app.route('/contact')
+def about():
+    return render_template('contact.html')
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.route('/submit', methods = ['POST'])
+def submit():
+    username = request.form['username']
+    passowrd = request.form['password']
+    #save
+    flash("login succesful")
+    return redirect(url_for('success'))
+
+if __name__ == '__main__':
+    app.run()
 

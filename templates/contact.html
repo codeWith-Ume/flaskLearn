@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title%} COntact {% endblock %}
+
+{% block content %}
+<h1>COntact Form</h1>
+
+<form action="/submit" method="POST">
+    <input type="text" name = "username" placeholder="Write your username">
+    <br></br>
+    <input type="text" name = "password" placeholder="Write your password">
+    <br></br>
+    <input type="password" value="submit">
+</form>
+{% endblock %}
