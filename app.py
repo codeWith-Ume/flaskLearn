@@ -1,8 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
-from wtforms import StringField,PasswordField,SubmitField
-from wtforms.validators import DataRequired, length
+from wtforms import StringField,PasswordField,SubmitField,EmailField
+from wtforms.validators import DataRequired,Email ,Length, EqualTo
 
 
 app = Flask(__name__)
@@ -87,19 +87,39 @@ app.config['SECRET_KEY'] = 'idontknowwanythingg'
 
 
 
-class LoginForm(FlaskForm):
-    username = StringField('Username', validators=[DataRequired(), length(min=3, max=20)])
-    password = PasswordField('Password', validators=[DataRequired(), length(min=6)])
-    submit = SubmitField("Login")
+# class LoginForm(FlaskForm):
+#     username = StringField('Username', validators=[DataRequired(), length(min=3, max=20)])
+#     password = PasswordField('Password', validators=[DataRequired(), length(min=6)])
+#     submit = SubmitField("Login")
 
-@app.route('/login')
-def login():
-    form = LoginForm()
+# @app.route('/login')
+# def login():
+#     form = LoginForm()
+#     if form.validate_on_submit():
+#         username = form.username.data
+#         password = password.username.data
+#         return f"Wecome {username}"
+#     return render_template('login.html', form= form)
+
+# if __name__ == '__main__':
+#     app.run()
+
+class Register(FlaskForm):
+    username = StringField('Username', validators=[DataRequired(), Length(min=6, max=20)])
+    email = EmailField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
+    confirm = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
+    submit = SubmitField('Register')
+
+@app.route('/register', methods=['GET','POST'])
+def register():
+    form = Register()
     if form.validate_on_submit():
         username = form.username.data
-        password = password.username.data
-        return f"Wecome {username}"
-    return render_template('login.html', form= form)
+        email = form.email.data
+        password = form.password.data
+        return f"Welcome {username}"
+    return render_template('register.html', form=form)
 
 if __name__ == '__main__':
-    app.run()
+    app.run(debug=True)
