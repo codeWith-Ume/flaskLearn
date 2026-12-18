@@ -177,5 +177,14 @@ def register():
                 
     return render_template('newregister.html')
 
+
+@app.route('/users')
+def users():
+    conn = get_connection()
+    cur = conn.cursor(dictionary=True)
+    cur.execute("SELECT * FROM students ")
+
+    users_data = cur.fetchall()
+    return render_template('userdata.html' , users_data=users_data)
 if __name__ == '__main__':
     app.run(debug=True)

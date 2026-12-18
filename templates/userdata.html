@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UsersData</title>
+</head>
+<body>
+    <h1>All user data</h1>
+    <hr>
+    <table>
+        <tr>
+            <th>Sr no.</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>City</th>
+        </tr>
+        {% for user in users_data %}
+            <tr>
+                <td>{{user.id}}</td>
+                <td> {{ user.name }}</td>
+                <td>{{user.email}}</td>
+                <td>{{user.city}}</td>
+            </tr>
+           
+        {% endfor %}
+    </table>
+    
+
+</body>
+</html>
