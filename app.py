@@ -1,11 +1,17 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf import FlaskForm
+from wtforms import StringField,PasswordField,SubmitField
+from wtforms.validators import DataRequired, length
 
 
 app = Flask(__name__)
 
+#secret_key for wtforms
+app.config['SECRET_KEY'] = 'idontknowwanythingg'
+
 #secet key for flash  messages
-app.secret_key = "heythisismysecretkey"
+# app.secret_key = "heythisismysecretkey"
 
 # configure the database
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///event_database.db'  #Tells Flask where the database is located.
@@ -51,30 +57,49 @@ app.secret_key = "heythisismysecretkey"
 #     app.run(debug=True)
 
 
-@app.route('/success')
-def success():
-    return render_template('success.html')
+# @app.route('/success')
+# def success():
+#     return render_template('success.html')
 
-@app.route('/')
-def home():
-    return render_template('home.html')
+# @app.route('/')
+# def home():
+#     return render_template('home.html')
 
-@app.route('/about')
-def about():
-    return render_template('about.html')
+# @app.route('/about')
+# def about():
+#     return render_template('about.html')
 
-@app.route('/contact')
-def about():
-    return render_template('contact.html')
+# @app.route('/contact')
+# def about():
+#     return render_template('contact.html')
 
-@app.route('/submit', methods = ['POST'])
-def submit():
-    username = request.form['username']
-    passowrd = request.form['password']
-    #save
-    flash("login succesful")
-    return redirect(url_for('success'))
+# @app.route('/submit', methods = ['POST'])
+# def submit():
+#     username = request.form['username']
+#     passowrd = request.form['password']
+#     #save
+#     flash("login succesful")
+#     return redirect(url_for('success'))
+
+# if __name__ == '__main__':
+#     app.run()
+
+
+
+
+class LoginForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired(), length(min=3, max=20)])
+    password = PasswordField('Password', validators=[DataRequired(), length(min=6)])
+    submit = SubmitField("Login")
+
+@app.route('/login')
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        username = form.username.data
+        password = password.username.data
+        return f"Wecome {username}"
+    return render_template('login.html', form= form)
 
 if __name__ == '__main__':
     app.run()
-
