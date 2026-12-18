@@ -3,12 +3,13 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField,PasswordField,SubmitField,EmailField
 from wtforms.validators import DataRequired,Email ,Length, EqualTo
+from db.dbconnect import get_connection
 
 
 app = Flask(__name__)
 
 #secret_key for wtforms
-app.config['SECRET_KEY'] = 'idontknowwanythingg'
+# app.config['SECRET_KEY'] = 'idontknowwanythingg'
 
 #secet key for flash  messages
 # app.secret_key = "heythisismysecretkey"
@@ -104,22 +105,77 @@ app.config['SECRET_KEY'] = 'idontknowwanythingg'
 # if __name__ == '__main__':
 #     app.run()
 
-class Register(FlaskForm):
-    username = StringField('Username', validators=[DataRequired(), Length(min=6, max=20)])
-    email = EmailField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
-    confirm = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
-    submit = SubmitField('Register')
+# class Register(FlaskForm):
+#     username = StringField('Username', validators=[DataRequired(), Length(min=6, max=20)])
+#     email = EmailField('Email', validators=[DataRequired(), Email()])
+#     password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
+#     confirm = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
+#     submit = SubmitField('Register')
 
-@app.route('/register', methods=['GET','POST'])
+# @app.route('/register', methods=['GET','POST'])
+# def register():
+#     form = Register()
+#     if form.validate_on_submit():
+#         username = form.username.data
+#         email = form.email.data
+#         password = form.password.data
+#         return f"Welcome {username}"
+#     return render_template('register.html', form=form)
+
+@app.route('/')
+def home():
+    conn = get_connection()
+    if conn:
+        try:
+            #cursor ek interface hai jo db me quei=ries run krne ke liye use hota hai.
+            curr = conn.cursor()
+
+            curr.execute(
+                """
+                    CREATE TABLE IF NOT EXISTS students(
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL,
+                    email VARCHAR(100) UNIQUE NOT NULL,
+                    city VARCHAR(50)
+                    )
+                """)
+            conn.commit()
+
+            curr.close()
+            conn.close()
+            return "Students table created successfully!"
+            #cursor or connection close karte hain taki memory free ho jaye or connection leak na ho
+        except Exception as e:
+            conn.close()
+            return f"Error : {str(e)}"
+    else:
+        return "failed to connect"
+
+@app.route('/register', methods=["GET","POST"])
 def register():
-    form = Register()
-    if form.validate_on_submit():
-        username = form.username.data
-        email = form.email.data
-        password = form.password.data
-        return f"Welcome {username}"
-    return render_template('register.html', form=form)
+    if request.method == 'POST':
+        name = request.form.get('name')
+        email = request.form.get('email')
+        city = request.form.get('city')
+
+        conn = get_connection()
+        if conn:
+            try:
+                cur = conn.cursor()
+                query = """
+                        INSERT INTO students(name,email,city) VALUES (%s,%s,%s)
+                    """
+                cur.execute(query,(name,email,city))
+
+                conn.commit()
+
+                cur.close()
+                conn.close()
+                return render_template('newregister.html')
+            except Exception as e:
+                 return render_template('newregister.html', error = str(e))
+                
+    return render_template('newregister.html')
 
 if __name__ == '__main__':
     app.run(debug=True)
